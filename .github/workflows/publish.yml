@@ -1,0 +1,70 @@
+name: Publish rules
+
+# Checks the rules on every change. On main it then signs them into published/ and commits the result,
+# which is what Spark downloads. Spark picks up the new rules on its next check, with no new release.
+on:
+  push:
+    branches: [main]
+    paths: ['rules/**', 'scripts/**', 'keys/**']
+  pull_request:
+    paths: ['rules/**', 'scripts/**', 'keys/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check the rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Check
+        run: |
+          set -eu
+          for rules in rules/*.json; do bash scripts/check-rules.sh "$rules"; done
+
+  publish:
+    name: Sign and publish
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sign
+        env:
+          SIGNING_KEY: ${{ secrets.FILTERS_SIGNING_KEY }}
+        run: |
+          set -eu
+          for rules in rules/*.json; do
+            kind="$(basename "$rules" .json)"
+            published="published/$kind.json"
+            # Only rules that changed get a new serial.
+            if [ -f "$published" ] && jq -e --slurpfile rules "$rules" \
+                '(.payload | fromjson | .rules) == $rules[0]' "$published" > /dev/null; then
+              echo "$rules is already published"
+              continue
+            fi
+            bash scripts/sign.sh "$kind" "$rules" "$published"
+            bash scripts/verify.sh "$published" > /dev/null
+          done
+
+      - name: Commit
+        run: |
+          set -eu
+          git add published
+          if git diff --cached --quiet; then
+            echo "Nothing new to publish"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "publish: sign $(git diff --cached --name-only | xargs -n1 basename | tr '\n' ' ')"
+          git push

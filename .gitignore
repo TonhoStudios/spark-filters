@@ -1,0 +1,6 @@
+# Private keys never belong here.
+*.pem
+!keys/*.pub.pem
+*.key
+.env
+.env.*
