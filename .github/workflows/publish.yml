@@ -34,9 +34,25 @@ jobs:
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # The signing key is a secret of this environment, which only main can use.
+    environment: signing
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Check the signing key
+        env:
+          SIGNING_KEY: ${{ secrets.FILTERS_SIGNING_KEY }}
+        run: |
+          set -eu
+          # The secret must be the private half of the key built into Spark.
+          [ -n "$SIGNING_KEY" ] || { echo "The signing key is not available to this job" >&2; exit 1; }
+          echo "$SIGNING_KEY" | openssl pkey -pubout > "$RUNNER_TEMP/public.pem"
+          if ! cmp -s "$RUNNER_TEMP/public.pem" keys/signing-key.pub.pem; then
+            echo "The signing key does not match keys/signing-key.pub.pem" >&2
+            exit 1
+          fi
+          echo "The signing key matches"
 
       - name: Sign
         env:

@@ -65,7 +65,7 @@ OpenSSL 3): `scripts/verify.sh published/shield.json`.
 
 ## A chave de assinatura
 
-- A chave privada é o secret `FILTERS_SIGNING_KEY` do repositório (Ed25519, PEM). Uma cópia fica
+- A chave privada é o secret `FILTERS_SIGNING_KEY` (Ed25519, PEM) do environment `signing`, que só workflows rodando a partir da `main` podem usar. Uma cópia fica
   guardada offline pelo mantenedor; ela nunca vai para o Git. Ela **não** é a chave do
   [spark-tools](https://github.com/TonhoStudios/spark-tools): regras nunca podem autorizar um programa.
 - A chave pública é [`keys/signing-key.pub.pem`](keys/signing-key.pub.pem) e está embutida no

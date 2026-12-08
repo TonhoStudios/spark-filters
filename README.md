@@ -62,7 +62,7 @@ replayed. Check a published file (needs `jq` and OpenSSL 3): `scripts/verify.sh 
 
 ## The signing key
 
-- The private key is the repository secret `FILTERS_SIGNING_KEY` (Ed25519, PEM). A copy is kept
+- The private key is the secret `FILTERS_SIGNING_KEY` (Ed25519, PEM) of the `signing` environment, which only workflows running from `main` can use. A copy is kept
   offline by the maintainer; it is never committed. It is **not** the key of
   [spark-tools](https://github.com/TonhoStudios/spark-tools): rules can never authorize a program.
 - The public key is [`keys/signing-key.pub.pem`](keys/signing-key.pub.pem) and is built into Spark.
