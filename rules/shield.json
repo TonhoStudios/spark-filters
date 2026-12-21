@@ -34,11 +34,10 @@
     ".sponsored-content"
   ],
   "youtube": {
-    "player_ad_keys": ["adPlacements", "playerAds", "adSlots", "adBreakHeartbeatParams"],
+    "player_ad_keys": ["adPlacements", "playerAds", "adSlots", "adBreakHeartbeatParams", "ssdaiAdsConfig"],
     "hide_selectors": [
       "#masthead-ad",
       "#player-ads",
-      ".video-ads.ytp-ad-module",
       "ytd-ad-slot-renderer",
       "ytd-in-feed-ad-layout-renderer",
       "ytd-display-ad-renderer",
@@ -65,7 +64,10 @@
       ".ytp-ad-player-overlay",
       ".ytp-ad-text",
       ".ytp-ad-preview-container",
-      ".ytp-ad-simple-ad-badge"
+      ".ytp-ad-simple-ad-badge",
+      ".ytp-ad-badge",
+      ".ytp-preview-ad",
+      ".ytp-ad-timed-pie-countdown"
     ]
   }
 }
